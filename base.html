@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}HandoverHub{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='mark.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{{ 'app-shell' if g.user else 'public-shell' }}">
+  <a class="skip" href="#main">Skip to content</a>
+  {% if g.user %}
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('dashboard') }}"><img src="{{ url_for('static', filename='mark.svg') }}" alt=""><span>HandoverHub<small>WORKSPACE</small></span></a>
+    <span class="nav-caption">WORKSPACE</span>
+    <nav aria-label="Workspace">
+      <a class="nav-link {{ 'active' if request.endpoint in ['dashboard','detail'] }}" href="{{ url_for('dashboard') }}"><span aria-hidden="true">▦</span> Overview</a>
+      {% if g.user.role == 'employee' %}<a class="nav-link {{ 'active' if request.endpoint == 'new_handover' }}" href="{{ url_for('new_handover') }}"><span aria-hidden="true">＋</span> New handover</a>{% else %}<a class="nav-link {{ 'active' if request.endpoint == 'employees' }}" href="{{ url_for('employees') }}"><span aria-hidden="true">◎</span> Employees</a>{% endif %}
+      <a class="nav-link {{ 'active' if request.endpoint == 'profile' }}" href="{{ url_for('profile') }}"><span aria-hidden="true">⚙</span> My profile</a>
+    </nav>
+    <div class="side-bottom"><div class="side-note"><span class="tiny-dot"></span> BUSINESS CONTINUITY<p>Keep work moving, even when people move on.</p></div><div class="identity"><span class="avatar">{{ g.user.name[:1]|upper }}</span><div><strong>{{ g.user.name }}</strong><small>{{ g.user.role|title }}</small></div></div><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn signout" type="submit">Sign out ↗</button></form></div>
+  </aside>
+  {% else %}
+  <header class="public-header"><a class="brand" href="{{ url_for('login') }}"><img src="{{ url_for('static', filename='mark.svg') }}" alt=""><span>HandoverHub</span></a><span class="public-label">IT WORKFORCE PORTAL</span></header>
+  {% endif %}
+  <main id="main" class="{{ 'workspace' if g.user else 'public-main' }}">
+    {% if g.user %}<div class="topline"><span>Workspace / {{ self.title()|striptags }}</span><span class="top-tag"><span class="tiny-dot"></span> {{ g.user.role|title }} workspace</span></div>{% endif %}
+    {% for category, message in get_flashed_messages(with_categories=true) %}<div role="status" class="alert alert-{{ category }}">{{ message }}</div>{% endfor %}
+    {% block content %}{% endblock %}
+    <footer>HandoverHub <span>·</span> Smart handover. Seamless continuity. <span>·</span> Portfolio prototype</footer>
+  </main>
+</body>
+</html>
